@@ -74,7 +74,7 @@ def scan():
         if coin in COINS or any(x in coin for x in ["3L", "3S", "5L", "5S", "UP", "DOWN", "BULL", "BEAR"]):
             continue
         r = best(sym, sources, None)
-        if r and 2 <= r[2] <= 15 and r[0][2] > 0.00001:
+        if r and 2 <= r[2] <= 8 and r[0][2] > 0.00001:
             hunter.append((coin, r[0], r[1], r[2], r[2] - FEE))
     hunter = sorted(hunter, key=lambda x: x[4], reverse=True)[:3]
     return sorted(results, key=lambda x: x[4], reverse=True), len(sources), hunter
