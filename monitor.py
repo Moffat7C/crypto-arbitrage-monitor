@@ -87,6 +87,9 @@ def main():
         return
     results, exchange_count = scan()
     top = results[:5]
+    if "--alert-only" in sys.argv and top[0][4] < 0.30:
+        print("No profitable signal, not sent:", top[0][0], top[0][4])
+        return
     confirmed = set()
     if top and top[0][4] >= 0.30:
         time.sleep(5)
