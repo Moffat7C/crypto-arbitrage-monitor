@@ -53,7 +53,7 @@ def scan():
         if gross > 5:
             continue
         results.append((coin, buy, sell, gross, gross - FEE))
-    return sorted(results, key=lambda x: x[4], reverse=True)
+    return sorted(results, key=lambda x: x[4], reverse=True), len(sources)
 
 def send(text):
     print(text)
@@ -65,24 +65,63 @@ def send(text):
     with urllib.request.urlopen(req, timeout=15) as r:
         print("Telegram:", r.status)
 
+def status(net, confirmed=False):
+    if confirmed:
+        return "🟢 PROFITABLE • CONFIRMED"
+    if net >= 0.30:
+        return "🟢 PROFITABLE"
+    if net > 0:
+        return "🟡 WATCH ONLY"
+    return "🔴 NO TRADE"
+
 def main():
     if "--test-telegram" in sys.argv:
         send("🚨 MOFFAT ARBITRAGE BOT TEST - connection working.")
         return
-    top = scan()[:5]
+    results, exchange_count = scan()
+    top = results[:5]
     confirmed = set()
     if top and top[0][4] >= 0.30:
         time.sleep(5)
-        again = {r[0]: r[4] for r in scan()}
-        confirmed = {c for c, net in again.items() if net >= 0.30}
-    now = (datetime.now(timezone.utc) + timedelta(hours=2)).strftime("%H:%M Zambia")
-    lines = [f"🔍 CRYPTO ARBITRAGE SCAN - {now}", "9 exchanges • 35 coins • fees 0.20% deducted", ""]
-    for i, (coin, buy, sell, gross, net) in enumerate(top, 1):
-        status = "✅ PROFITABLE + CONFIRMED" if coin in confirmed else "✅ PROFITABLE" if net >= 0.30 else "👀 Watch only"
-        lines += [f"{i}. {coin}/USDT {status}",
-                  f"Buy {buy[0]} @ {buy[2]:.6g} → Sell {sell[0]} @ {sell[1]:.6g}",
-                  f"Gross {gross:.3f}% | Net {net:.3f}% | On $1,000 = ${net * 10:.2f}", ""]
-    lines.append("⚠️ Transfer fees/time not included. Verify order book before trading. Not financial advice.")
+        again, _ = scan()
+        confirmed = {r[0] for r in again if r[4] >= 0.30}
+    now = (datetime.now(timezone.utc) + timedelta(hours=2)).strftime("%d %b • %H:%M CAT")
+    coin, buy, sell, gross, net = top[0]
+    lines = [
+        "━━━━━━━━━━━━━━━━━━",
+        "📊  CRYPTO ARBITRAGE",
+        f"🕐 {now}",
+        f"🏦 {exchange_count} Exchanges  •  {len(COINS)} Pairs",
+        "━━━━━━━━━━━━━━━━━━",
+        "",
+        "🏆 TOP OPPORTUNITY",
+        f"{coin}/USDT   {status(net, coin in confirmed)}",
+        "",
+        f"🟢 BUY    {buy[0]}",
+        f"     ${buy[2]:,.6g}",
+        f"🔴 SELL   {sell[0]}",
+        f"     ${sell[1]:,.6g}",
+        "",
+        f"Spread       {gross:+.3f}%",
+        f"Trading fees  -{FEE:.3f}%",
+        f"NET PROFIT   {net:+.3f}%",
+        f"On $1,000    ${net * 10:+.2f}",
+        "",
+        "━━━━━━━━━━━━━━━━━━",
+        "📈 OTHER OPPORTUNITIES",
+        "",
+    ]
+    for i, (c, b, s, g, n) in enumerate(top[1:], 2):
+        lines.append(f"{i}. {c}/USDT  {n:+.3f}%  {status(n, c in confirmed)}")
+        lines.append(f"    {b[0]} → {s[0]}")
+    lines += [
+        "",
+        "━━━━━━━━━━━━━━━━━━",
+        "🎯 Trade threshold: NET 0.30%+",
+        "⚠️ Verify order book and withdrawal",
+        "fee before trading. Not financial advice.",
+        "🇿🇲 Moffat Arbitrage • Zambia",
+    ]
     send("\n".join(lines))
 
 if __name__ == "__main__":
