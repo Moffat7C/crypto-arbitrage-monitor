@@ -2,7 +2,7 @@ name: Crypto Arbitrage Monitor
 
 on:
   schedule:
-    - cron: "3 * * * *"
+   - cron: "3,23,43 * * * *"
   workflow_dispatch:
 
 concurrency:
