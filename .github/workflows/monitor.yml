@@ -21,9 +21,8 @@ jobs:
       - run: pip install requests websocket-client
       - name: Run monitor
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          WORKER_URL: ${{ secrets.WORKER_URL }}
         run: |
           for n in $(seq 1 22); do
             python monitor4.py
