@@ -19,8 +19,8 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python monitor3.py
+          python monitor4.py
           for i in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
             sleep 60
-            python monitor3.py --alert-only
+            python monitor4.py --alert-only
           done
