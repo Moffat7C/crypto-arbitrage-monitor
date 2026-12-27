@@ -114,5 +114,5 @@ def main():
             lines.append(sym2[:-4]+"/USDT   "+format(n2,"+.2f")+"%  "+b2[0]+" -> "+s2[0])
     lines+=["","🎯 Target: NET 0.20%+","⚠️ Verify withdrawal before trading."]
     send("\n".join(lines))
-[(main(),time.sleep(900)) for i in range(22)]
+main()
 ''')
