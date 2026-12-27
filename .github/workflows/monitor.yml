@@ -5,22 +5,30 @@ on:
     - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
 
+concurrency:
+  group: arbitrage-monitor
+  cancel-in-progress: false
+
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.11'
+      - run: pip install requests websocket-client
       - name: Run monitor
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
         run: |
-          python monitor4.py
-          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
-            sleep 60
-            python monitor4.py --alert-only
+          for n in $(seq 1 22); do
+            python monitor4.py
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+              sleep 60
+              python monitor4.py --alert-only
+            done
           done
