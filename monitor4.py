@@ -2,7 +2,7 @@ exec(r'''
 import os, sys, json, time, re, urllib.request, concurrent.futures
 from statistics import median
 from datetime import datetime, timezone, timedelta
-FEE=0.20; TARGET=0.20; MINV=50000; HIGHV=200000
+FEE=0.20; TARGET=0.50; MINV=50000; HIGHV=200000
 TOKEN=os.getenv("TELEGRAM_BOT_TOKEN","")
 CHAT=os.getenv("TELEGRAM_CHAT_ID","")
 MAJOR={"BTC","ETH","SOL","XRP","DOGE","ADA","LINK","AVAX","DOT","LTC","NEAR","UNI","ATOM","FIL","ARB","OP","INJ","SUI","PEPE","TAO","FET","ONDO","ENA","SEI","TIA","TRX","TON","BCH","APT","AAVE"}
@@ -78,7 +78,7 @@ def send(t):
     req=urllib.request.Request("https://api.telegram.org/bot"+TOKEN+"/sendMessage",data=p,headers={"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=12) as r: print("Telegram",r.status)
 def main():
-    alert="--alert-only" in sys.argv
+    alert=True
     sig,ex=scan()
     major=[s for s in sig if s[0][:-4] in MAJOR]
     high=[s for s in sig if s[0][:-4] not in MAJOR and 2<=s[4]<=8 and s[1][3]>=HIGHV and s[2][3]>=HIGHV]
@@ -86,7 +86,7 @@ def main():
         if not alert: send("MOFFAT ARBITRAGE\nNo real opportunities found.")
         return
     top=major[0]
-    if alert and top[4]<TARGET and not high:
+    if top[4]<TARGET:
         print("No signal",top[0],round(top[4],3)); return
     conf=set()
     if top[4]>=TARGET or high:
