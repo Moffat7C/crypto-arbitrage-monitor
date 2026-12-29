@@ -3,7 +3,7 @@ import os, sys, json, time, re, urllib.request, concurrent.futures
 from statistics import median
 from datetime import datetime, timezone, timedelta
 FEE=0.20; TARGET=0.20; MINV=50000; HIGHV=200000
-TOKEN=os.getenv("TELEGRAM_TOKEN","")
+TOKEN=os.getenv("TELEGRAM_BOT_TOKEN","")
 CHAT=os.getenv("TELEGRAM_CHAT_ID","")
 MAJOR={"BTC","ETH","SOL","XRP","DOGE","ADA","LINK","AVAX","DOT","LTC","NEAR","UNI","ATOM","FIL","ARB","OP","INJ","SUI","PEPE","TAO","FET","ONDO","ENA","SEI","TIA","TRX","TON","BCH","APT","AAVE"}
 BAD=re.compile(r"(3L|3S|5L|5S|UP|DOWN|BULL|BEAR|LONG|SHORT)$")
